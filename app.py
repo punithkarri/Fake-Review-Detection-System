@@ -1,5 +1,6 @@
+import html
 import os
-import base64
+import re
 from typing import List, Tuple
 
 import numpy as np
@@ -14,26 +15,25 @@ st.set_page_config(page_title="Fake Review Detection", page_icon="🔎", layout=
 
 
 def _style_word(token: str) -> str:
-
-    return f"<span style='background-color:#ffd6d6;border-radius:4px;padding:1px 3px;margin:0 1px'>{token}</span>"
+    safe = html.escape(token)
+    return f"<span style='background-color:#ffd6d6;color:#991b1b;border-radius:4px;padding:1px 4px;margin:0 1px'>{safe}</span>"
 
 
 def highlight_suspicious_words(text: str, top_tokens: List[Tuple[str, float]]) -> str:
-
     if not text:
         return ""
+    safe_text = html.escape(text)
     tokens_sorted = [t for t, c in top_tokens if c > 0]
     if not tokens_sorted:
-        return st.markdown(text)
+        return safe_text
 
-    highlighted = text
+    highlighted = safe_text
     for tok in tokens_sorted[:10]:
-        try:
-            highlighted = highlighted.replace(tok, _style_word(tok))
-            highlighted = highlighted.replace(tok.capitalize(), _style_word(tok.capitalize()))
-            highlighted = highlighted.replace(tok.upper(), _style_word(tok.upper()))
-        except Exception:
-            pass
+        safe_tok = html.escape(tok)
+        if not safe_tok:
+            continue
+        pattern = re.compile(rf"\b{re.escape(safe_tok)}\b", re.IGNORECASE)
+        highlighted = pattern.sub(lambda m: _style_word(m.group(0)), highlighted)
     return highlighted
 
 

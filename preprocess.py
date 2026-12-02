@@ -20,13 +20,19 @@ def ensure_nltk_resources() -> None:
     global _NLTK_CHECKED
     if _NLTK_CHECKED:
         return
-    try:
-        nltk.data.find("sentiment/vader_lexicon.zip")
-    except LookupError:
-        nltk.download("vader_lexicon", quiet=True)
-    for pkg in ["stopwords", "wordnet", "omw-1.4", "punkt"]:
+    resources = [
+        ("sentiment/vader_lexicon.zip", "vader_lexicon"),
+        ("corpora/stopwords", "stopwords"),
+        ("corpora/wordnet", "wordnet"),
+        ("corpora/omw-1.4", "omw-1.4"),
+        ("tokenizers/punkt", "punkt"),
+        ("tokenizers/punkt_tab", "punkt_tab"),
+        ("taggers/averaged_perceptron_tagger", "averaged_perceptron_tagger"),
+        ("taggers/averaged_perceptron_tagger_eng", "averaged_perceptron_tagger_eng"),
+    ]
+    for path, pkg in resources:
         try:
-            nltk.data.find(f"corpora/{pkg}")
+            nltk.data.find(path)
         except LookupError:
             nltk.download(pkg, quiet=True)
     _NLTK_CHECKED = True

@@ -1,88 +1,105 @@
-Fake Review Detection System (Python + Streamlit)
-================================================
+<div align="center">
 
-Detect fake reviews using a TF-IDF + Logistic Regression model with an interactive Streamlit UI. Includes explanations via token contributions, sentiment, punctuation patterns, and repetition.
+# 🔍 AI-Powered Fake Review Detection System
 
-Features
---------
-- Streamlit UI: input a review, get Prediction (Fake/Real), Confidence, and Explanations
-- Explanations: sentiment, uppercase ratio, exclamation marks, repeated words, and top token contributions
-- Model: TF-IDF features + Logistic Regression (optionally retrain with your CSV)
-- Training: synthetic dataset by default; supports custom CSV `data/reviews.csv` (columns: `text,label`)
-- Visuals: feature importance chart and highlighted suspicious tokens
+### *NLP Feature Engineering, Logistic Regression Classification & Explainable Streamlit UI*
 
-Project Structure
------------------
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Explainable%20UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-TF--IDF%20%2B%20LogReg-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+[![NLTK](https://img.shields.io/badge/NLTK-VADER%20%2B%20WordNet-154f3c?style=for-the-badge)](https://www.nltk.org/)
+[![CI](https://img.shields.io/github/actions/workflow/status/punithkarri/Fake-Review-Detection-System/ci.yml?style=for-the-badge&label=CI)](https://github.com/punithkarri/Fake-Review-Detection-System/actions)
+
+> An explainable NLP web application that combines TF-IDF text modeling with linguistic/sentiment signals (VADER compound score, uppercase ratio, punctuation intensity) and per-token model feature contributions.
+
+</div>
+
+---
+
+## 📌 Overview
+
+Online marketplaces suffer from deceptive promotional reviews that rely on exaggerated sentiment, capitalization spikes, and repetitive phrasing. **Fake Review Detection System** extracts stylometric signals alongside unigram/bigram TF-IDF vectors to classify reviews (`Fake` vs `Genuine`) and explain each decision visually with per-token contribution charts and safe HTML-escaped term highlighting.
+
+---
+
+## 📸 Application Preview
+
+![Fake Review Detection System Streamlit UI](docs/screenshots/fake-review-ui.png)
+
+*Verified local Streamlit preview (`app.py`) analyzing a suspicious review: `Prediction: Fake • Confidence: 95.85%`, stylometric metrics, top token contributions chart, and highlighted indicators.*
+
+---
+
+## 🏗️ Pipeline Architecture
+
+```mermaid
+flowchart LR
+    Input["Review Text"] --> Clean["clean_text + lemmatize (preprocess.py)"]
+    Clean --> Vectorizer["TF-IDF Vectorizer (train_model.py)"]
+    Clean --> Patterns["VADER Sentiment, Caps Ratio, Punctuation Signals"]
+    Vectorizer --> Model["Logistic Regression Classifier"]
+    Patterns --> UI["Streamlit Explainable Dashboard (app.py)"]
+    Model --> UI
 ```
-preprocess.py     # text cleaning + lemmatization + utilities
-train_model.py    # trains model; saves vectorizer & classifier to models/
-predict.py        # loads model and returns prediction + explanations
-app.py            # Streamlit web app
-requirements.txt  # dependencies
-README.md         # this file
+
+---
+
+## 📁 Project Structure
+
+```text
+Fake-Review-Detection-System/
+├── .github/workflows/ci.yml             # Automated NLTK + train/predict roundtrip CI
+├── .gitignore                           # Excludes trained models/*.pkl, venv, caches
+├── app.py                               # Explainable Streamlit UI (XSS-safe highlighting)
+├── preprocess.py                        # Cleaning, NLTK resource bootstrap & stylometric signals
+├── train_model.py                       # Model training & evaluation pipeline
+├── predict.py                           # Inference & token-level feature contribution helper
+├── requirements.txt                     # Pinned Python runtime dependencies
+├── docs/screenshots/fake-review-ui.png  # Live UI verification screenshot
+└── tests/
+    └── test_fake_review.py              # Preprocessing & synthetic train/predict roundtrip tests
 ```
 
-Local Setup
------------
-```
-python -m venv .venv
-. .venv/Scripts/activate  # on Windows PowerShell: .venv\Scripts\Activate.ps1
+---
+
+## ⚙️ Installation & Running Locally
+
+### 1. Install Dependencies
+```bash
+git clone https://github.com/punithkarri/Fake-Review-Detection-System.git
+cd Fake-Review-Detection-System
+python -m venv venv
+source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Train the Model
----------------
-Option A – from Streamlit UI: open the app and click "Run Training".
-
-Option B – from terminal:
-```
+### 2. Train Model Artifacts & Launch Streamlit App
+```bash
 python train_model.py
-```
-By default uses a synthetic dataset. If you provide a CSV at `data/reviews.csv` with columns `text,label` (0=real,1=fake), it will use that instead.
-
-Run the App
------------
-```
 streamlit run app.py
 ```
-Then open the provided local URL in your browser.
 
-Using Your Own Data
--------------------
-Provide `data/reviews.csv` with columns:
-- `text`: the review text
-- `label`: 0 for real, 1 for fake
+---
 
-You can also upload this CSV directly in the app before training.
+## 🧪 Testing & Verification
 
-Deployment
-----------
-Streamlit Community Cloud
-1. Push this repo to GitHub.
-2. On Streamlit Community Cloud, create a new app pointing to `app.py`.
-3. Ensure `requirements.txt` is present; the platform installs dependencies automatically.
+Run the automated unit test suite (`2` end-to-end test cases covering preprocessing pattern extraction and a synthetic training + prediction roundtrip):
 
-Render (free web service)
-1. Push to GitHub.
-2. Create a new Web Service on Render.
-3. Build command:
+```bash
+python -m unittest discover -s tests -p "test_*.py" -v
 ```
-pip install -r requirements.txt
-```
-4. Start command:
-```
-streamlit run app.py --server.port $PORT --server.address 0.0.0.0
-```
-5. Add environment variable `PORT` (Render sets this automatically). Ensure persistent storage if you plan to train on the server:
-   - Use a persistent disk for the `models/` directory if you want to retain trained models.
 
-Notes
------
-- First run downloads NLTK data (VADER, stopwords, wordnet). Internet is required initially.
-- To change model type or features, edit `train_model.py`.
+---
 
-License
--------
-MIT
+## ⚠️ Dataset & Benchmark Scope
 
+- `train_model.py` uses a built-in synthetic demonstration review generator when no external labeled dataset CSV is supplied. Because synthetic templates follow predictable patterns, the included synthetic validation split reaches `1.00` accuracy by design — treat this as an architectural demonstration pipeline rather than a benchmark against real-world e-commerce datasets until evaluated on labeled production data.
 
+---
+
+## 👤 Author
+
+**Karri Punith**
+- GitHub: [@punithkarri](https://github.com/punithkarri)
+- Portfolio: [karri-punith.vercel.app](https://karri-punith.vercel.app/)
+- LinkedIn: [linkedin.com/in/karripunith](https://www.linkedin.com/in/karripunith/)
